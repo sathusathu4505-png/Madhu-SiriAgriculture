@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bee_black">#212121</color>
+    <color name="bg_primary">#FFFBF5</color>
+    <color name="danger">#D32F2F</color>
+    <color name="hive_brown">#5D4037</color>
+    <color name="honey_amber">#FF8F00</color>
+    <color name="honey_dark">#F57C00</color>
+    <color name="honey_gold">#FFA000</color>
+    <color name="leaf_green">#2E7D32</color>
+    <string name="app_name">Madhu-Siri</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/bg_primary</item>
+        <item name="android:navigationBarColor">@color/bg_primary</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

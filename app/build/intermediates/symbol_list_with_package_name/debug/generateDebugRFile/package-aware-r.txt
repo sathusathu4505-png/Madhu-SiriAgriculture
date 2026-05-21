@@ -1,0 +1,12 @@
+com.madhusiri.app
+color bee_black
+color bg_primary
+color danger
+color hive_brown
+color honey_amber
+color honey_dark
+color honey_gold
+color leaf_green
+drawable ic_madhu_siri
+string app_name
+style AppTheme

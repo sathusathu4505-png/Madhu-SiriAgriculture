@@ -1,0 +1,62 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.madhusiri.app-debug-3:/values_values.arsc.flat",
+            "map": [
+                {
+                    "source": "C:\\Users\\savithra b\\OneDrive\\Desktop\\madhu siri\\app\\src\\main\\res\\values\\styles.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "8",
+                        "endColumns": "12",
+                        "endOffsets": "468"
+                    },
+                    "to": {
+                        "startLines": "11",
+                        "startColumns": "4",
+                        "startOffsets": "459",
+                        "endLines": "17",
+                        "endColumns": "12",
+                        "endOffsets": "872"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\savithra b\\OneDrive\\Desktop\\madhu siri\\app\\src\\main\\res\\values\\colors.xml",
+                    "from": {
+                        "startLines": "6,8,9,5,3,4,2,7",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "236,325,370,191,100,146,55,280",
+                        "endColumns": "43,44,40,44,45,44,44,44",
+                        "endOffsets": "275,365,406,231,141,186,95,320"
+                    },
+                    "to": {
+                        "startLines": "2,3,4,5,6,7,8,9",
+                        "startColumns": "4,4,4,4,4,4,4,4",
+                        "startOffsets": "55,99,144,185,230,276,321,366",
+                        "endColumns": "43,44,40,44,45,44,44,44",
+                        "endOffsets": "94,139,180,225,271,316,361,406"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\savithra b\\OneDrive\\Desktop\\madhu siri\\app\\src\\main\\res\\values\\strings.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "47",
+                        "endOffsets": "98"
+                    },
+                    "to": {
+                        "startLines": "10",
+                        "startColumns": "4",
+                        "startOffsets": "411",
+                        "endColumns": "47",
+                        "endOffsets": "454"
+                    }
+                }
+            ]
+        }
+    ]
+}

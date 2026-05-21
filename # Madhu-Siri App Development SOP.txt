@@ -1,0 +1,1680 @@
+# Madhu-Siri App Development SOP
+
+## Complete Standard Operating Procedure for Development Team
+
+---
+
+## **PROJECT OVERVIEW**
+
+**App Name:** Madhu-Siri (Bee-Farmer Harmony Application)  
+**Domain:** AgriTech / Apiculture  
+**Platform:** Android (GenAI Powered)  
+**Version:** 1.0  
+**Target Users:** Beekeepers and Crop Farmers in rural India
+
+---
+
+## **TABLE OF CONTENTS**
+
+1. Screen-by-Screen Design Prompts
+2. Screen Flow & Navigation Map
+3. Backend Architecture
+4. Frontend Architecture
+5. API Specifications
+6. Database Schema
+7. Third-Party Integrations
+8. Development Workflow
+9. Testing Strategy
+10. Deployment Guide
+
+---
+
+## **SECTION 1: SCREEN-BY-SCREEN DESIGN PROMPTS**
+
+### **Screen 1: Splash Screen**
+**Screen ID:** `SCR-001`  
+**File Name:** `SplashScreen.kt`
+
+**Design Prompt:**
+```
+Create a splash screen with:
+- Background: Gradient from honey gold (#FFA000) to deep brown (#3E2723)
+- Center: App logo (honeycomb hexagon pattern with bee silhouette)
+- App name "Madhu-Siri" in bold, golden serif font
+- Tagline below: "Protecting Pollinators. Empowering Farmers." in white
+- Animated bee flying across screen (2 seconds)
+- Auto-navigate to Login/Onboarding after 3 seconds
+- No user interaction required
+```
+
+**Technical Requirements:**
+- Duration: 3 seconds
+- Animation: Lottie animation file for bee flight
+- Next Screen: Check if user logged in → Dashboard, else → Onboarding
+
+---
+
+### **Screen 2: Onboarding Screens (3 slides)**
+**Screen ID:** `SCR-002`  
+**File Name:** `OnboardingActivity.kt`
+
+**Design Prompt:**
+```
+Create 3 swipeable onboarding screens:
+
+SLIDE 1:
+- Illustration: Farmer spraying pesticide with beehives in background
+- Title: "Protect Your Bees"
+- Description: "Get instant alerts when farmers spray pesticides nearby"
+
+SLIDE 2:
+- Illustration: Map with hive pins and radius circles
+- Title: "Map Your Hives"
+- Description: "Pin your hive locations and track their health"
+
+SLIDE 3:
+- Illustration: Mobile notification with farmer and beekeeper shaking hands
+- Title: "Build Community Trust"
+- Description: "Connect beekeepers and farmers for better harvests"
+
+Bottom:
+- Dots indicator (3 dots, active dot highlighted)
+- "Skip" button (top right)
+- "Next" / "Get Started" button (bottom)
+```
+
+**Technical Requirements:**
+- ViewPager2 for swiping
+- Skip button navigates to Login
+- "Get Started" on slide 3 navigates to Login
+
+---
+
+### **Screen 3: Login Screen**
+**Screen ID:** `SCR-003`  
+**File Name:** `LoginActivity.kt`
+
+**Design Prompt:**
+```
+Create a clean login screen with:
+- Top: App logo (smaller version, 80x80dp)
+- Title: "Welcome to Madhu-Siri"
+- Phone number input field:
+  - Label: "Mobile Number"
+  - Country code dropdown (+91 default for India)
+  - 10-digit number input
+  - Validation: Show error if invalid
+- Language selection dropdown:
+  - Options: English, Hindi (हिंदी), Kannada (ಕನ್ನಡ)
+- "Send OTP" button (full-width, golden yellow)
+- Bottom text: "By continuing, you agree to our Terms & Privacy Policy"
+- Background: Subtle honeycomb pattern watermark
+```
+
+**Technical Requirements:**
+- Firebase Phone Authentication
+- OTP sent via Firebase Auth
+- Store language preference in SharedPreferences
+- Navigate to OTP Verification screen
+
+---
+
+### **Screen 4: OTP Verification Screen**
+**Screen ID:** `SCR-004`  
+**File Name:** `OtpVerificationActivity.kt`
+
+**Design Prompt:**
+```
+Create OTP verification screen:
+- Header: "Verify Your Number"
+- Subtext: "Enter 6-digit code sent to +91-XXXXXXXXXX"
+- 6 individual boxes for OTP digits (auto-focus next box)
+- Timer: "Resend OTP in 00:59" (countdown from 60 seconds)
+- "Resend OTP" button (enabled after timer ends)
+- "Verify" button (golden yellow, full-width)
+- "Change Number" link (goes back to Login)
+```
+
+**Technical Requirements:**
+- Auto-read OTP using SMS Retriever API
+- Firebase Auth verification
+- After successful verification:
+  - New user → Role Selection Screen
+  - Existing user → Dashboard
+
+---
+
+### **Screen 5: Role Selection Screen**
+**Screen ID:** `SCR-005`  
+**File Name:** `RoleSelectionActivity.kt`
+
+**Design Prompt:**
+```
+Create role selection screen:
+- Title: "I am a..."
+- Two large cards (vertically stacked):
+
+CARD 1 - Beekeeper:
+- Icon: Beehive with bees
+- Title: "Beekeeper"
+- Description: "I keep honeybee colonies"
+- Radio button on right
+
+CARD 2 - Farmer:
+- Icon: Tractor/crop field
+- Title: "Farmer"
+- Description: "I grow crops and use pesticides"
+- Radio button on right
+
+- "Continue" button at bottom
+- Users can select only one role
+```
+
+**Technical Requirements:**
+- Save role to Firestore under user profile
+- Navigate to Profile Setup screen
+- Role stored as: `userRole: "BEEKEEPER" | "FARMER"`
+
+---
+
+### **Screen 6: Profile Setup Screen**
+**Screen ID:** `SCR-006`  
+**File Name:** `ProfileSetupActivity.kt`
+
+**Design Prompt for BEEKEEPER:**
+```
+Create profile form:
+- Profile photo upload (circular, camera/gallery option)
+- Full Name (text input)
+- Village/Town (text input with location icon)
+- District (dropdown)
+- State (dropdown, default: Karnataka)
+- Number of Hives (number input, 1-100)
+- "Save Profile" button
+
+Color scheme: Warm honey tones
+```
+
+**Design Prompt for FARMER:**
+```
+Create profile form:
+- Profile photo upload (circular, camera/gallery option)
+- Full Name (text input)
+- Village/Town (text input with location icon)
+- District (dropdown)
+- State (dropdown, default: Karnataka)
+- Farm Size (in acres, number input)
+- Main Crops (multi-select chips: Rice, Cotton, Mango, etc.)
+- "Save Profile" button
+
+Color scheme: Warm honey tones
+```
+
+**Technical Requirements:**
+- Save to Firestore: `users/{userId}`
+- Upload photo to Firebase Storage
+- Validate all fields before submission
+- Navigate to Dashboard after save
+
+---
+
+### **Screen 7: Dashboard - Beekeeper**
+**Screen ID:** `SCR-007-BK`  
+**File Name:** `BeekeeperDashboardActivity.kt`
+
+**Design Prompt:**
+```
+Create beekeeper dashboard:
+
+TOP SECTION:
+- Greeting: "Hello, [Name]!" with profile photo (top right)
+- Weather widget (temp, humidity, bee-flying conditions)
+
+ALERT SECTION (if active spray alert):
+- Red warning card:
+  - "⚠️ SPRAY ALERT NEARBY"
+  - Farmer name, distance, chemical name
+  - Time: "2 hours ago"
+  - "Mark Hives Closed" button
+
+QUICK STATS CARDS (3 cards in row):
+1. Total Hives: [Number]
+2. Health Alerts: [Number in red/yellow]
+3. Last Log: [Date]
+
+ACTION BUTTONS (2 large buttons):
+1. "View Hive Map" (with map icon)
+2. "Log Health Check" (with clipboard icon)
+
+BOTTOM NAVIGATION:
+- Home (active)
+- Hive Map
+- Health Log
+- Tips
+- Profile
+```
+
+**Technical Requirements:**
+- Listen to Firestore for real-time spray alerts
+- Show push notification icon with unread count
+- Fetch hive data from Firestore
+- Calculate health alerts (colony strength ≤2)
+
+---
+
+### **Screen 8: Dashboard - Farmer**
+**Screen ID:** `SCR-007-FM`  
+**File Name:** `FarmerDashboardActivity.kt`
+
+**Design Prompt:**
+```
+Create farmer dashboard:
+
+TOP SECTION:
+- Greeting: "Hello, [Name]!" with profile photo (top right)
+- Weather widget
+
+SPRAY HISTORY SECTION:
+- "Your Recent Spray Alerts" (list, last 5)
+  - Each item: Date, Time, Chemical, # of beekeepers notified
+
+QUICK ACTIONS (2 large buttons):
+1. "🚜 I'm Spraying Today" (prominent golden button)
+2. "🗺️ View Nearby Hives" (map icon)
+
+BEE-FRIENDLY TIPS:
+- Carousel of 3 tips cards:
+  - "Best time to spray: Early morning"
+  - "Safe chemicals for bees"
+  - "Maintain 2km buffer zone"
+
+BOTTOM NAVIGATION:
+- Home (active)
+- Hive Map
+- Spray History
+- Tips
+- Profile
+```
+
+**Technical Requirements:**
+- Fetch spray history from Firestore
+- "Spraying Today" button opens Spray Alert screen
+
+---
+
+### **Screen 9: Hive Map Screen**
+**Screen ID:** `SCR-009`  
+**File Name:** `HiveMapActivity.kt`
+
+**Design Prompt:**
+```
+Create interactive map screen:
+
+MAP:
+- Google Maps view (full screen)
+- Hive pins (custom honeycomb icon, golden color)
+- User's location (blue dot with pulsing circle)
+- Tap hive pin → show info window:
+  - Hive Name
+  - Owner Name
+  - Colony Count
+  - Last Health Check
+  - (If own hive) "Edit" / "Delete" buttons
+
+FLOATING ACTION BUTTON:
+- "+" button (bottom right)
+- Tap → "Add New Hive" mode (tap map to pin)
+
+TOP CONTROLS:
+- Search bar (search hives by name/owner)
+- Filter button:
+  - Distance: 1km, 2km, 5km, All
+  - Health: Healthy, Caution, Alert
+  - Owner: My Hives Only
+
+BOTTOM SHEET (slide up):
+- List view of all hives (alternative to map view)
+```
+
+**Technical Requirements:**
+- Google Maps SDK for Android
+- Fetch hive data from Firestore: `hives` collection
+- Real-time updates for new hives
+- Cluster hives when zoomed out
+- Only owner can edit/delete their pins
+
+---
+
+### **Screen 10: Add/Edit Hive Screen**
+**Screen ID:** `SCR-010`  
+**File Name:** `AddEditHiveActivity.kt`
+
+**Design Prompt:**
+```
+Create hive form screen:
+- Map preview (small, top 40% of screen) showing selected location
+- "Tap map to change location" hint
+
+FORM FIELDS:
+- Hive Name (text input, e.g., "Hive A-1")
+- Number of Colonies (number input, 1-20)
+- Hive Type (dropdown: Wooden, Clay, Modern)
+- Installation Date (date picker)
+- Notes (multi-line text, optional)
+
+BUTTONS:
+- "Save Hive" (golden yellow)
+- "Cancel" (gray outline)
+
+For EDIT mode:
+- Add "Delete Hive" button (red, bottom)
+- Confirmation dialog before delete
+```
+
+**Technical Requirements:**
+- Save to Firestore: `hives/{hiveId}`
+- Fields:
+  ```json
+  {
+    "hiveId": "auto-generated",
+    "ownerId": "userId",
+    "ownerName": "string",
+    "hiveName": "string",
+    "location": {
+      "latitude": "number",
+      "longitude": "number"
+    },
+    "colonyCount": "number",
+    "hiveType": "string",
+    "installDate": "timestamp",
+    "notes": "string",
+    "createdAt": "timestamp",
+    "updatedAt": "timestamp"
+  }
+  ```
+
+---
+
+### **Screen 11: Spray Alert Creation Screen**
+**Screen ID:** `SCR-011`  
+**File Name:** `SprayAlertActivity.kt`
+
+**Design Prompt:**
+```
+Create spray alert form:
+
+MAP SECTION (top 40%):
+- Map with crosshair/pin showing spray location
+- "Drag map to select spray location" instruction
+- Current location button (bottom left of map)
+
+FORM SECTION:
+- Crop Type (dropdown: Cotton, Rice, Mango, etc.)
+- Pesticide Name (text input with autocomplete from library)
+- Safety Rating indicator (auto-populated):
+  - Green: Bee-Safe
+  - Yellow: Caution
+  - Red: Dangerous
+- Spray Time (time picker, default: current time)
+- Additional Notes (optional text area)
+
+INFO CARD:
+- "⚠️ [X] beekeepers within 2km will be notified"
+- List of affected beekeepers (scrollable, max 5 shown)
+
+BUTTONS:
+- "Send Alert Now" (large, golden yellow)
+- "Cancel" (gray)
+```
+
+**Technical Requirements:**
+- Calculate affected hives using geospatial query
+- Save to Firestore: `sprayAlerts/{alertId}`
+- Send FCM push notifications to affected beekeepers
+- Alert auto-dismisses after 4 hours
+- Fields:
+  ```json
+  {
+    "alertId": "auto-generated",
+    "farmerId": "userId",
+    "farmerName": "string",
+    "location": {
+      "latitude": "number",
+      "longitude": "number"
+    },
+    "cropType": "string",
+    "pesticideName": "string",
+    "sprayTime": "timestamp",
+    "notes": "string",
+    "affectedHives": ["hiveId1", "hiveId2"],
+    "affectedBeekeepers": ["userId1", "userId2"],
+    "status": "ACTIVE" | "ACKNOWLEDGED" | "EXPIRED",
+    "createdAt": "timestamp",
+    "expiresAt": "timestamp (createdAt + 4 hours)"
+  }
+  ```
+
+---
+
+### **Screen 12: Hive Health Log Screen**
+**Screen ID:** `SCR-012`  
+**File Name:** `HealthLogActivity.kt`
+
+**Design Prompt:**
+```
+Create health log dashboard:
+
+TOP SECTION:
+- Hive selector dropdown (user's hives)
+- Date range filter (Last 7 days, 30 days, 3 months, All)
+
+CHARTS SECTION:
+1. Colony Strength Trend (line chart, 1-5 scale)
+2. Honey Yield (bar chart, kg per entry)
+
+LOG ENTRIES LIST:
+- Each card shows:
+  - Date & Time
+  - Colony Strength (★★★★☆ visual rating)
+  - Queen Status (✓ Present / ✗ Missing)
+  - Disease Signs (if any, in red)
+  - Honey Yield (kg)
+  - Notes (expandable)
+  - Edit/Delete icons (if own log)
+
+FLOATING ACTION BUTTON:
+- "+" Add New Log Entry
+
+EXPORT BUTTON (top right menu):
+- Export as PDF
+- Export as CSV
+```
+
+**Technical Requirements:**
+- Fetch from Firestore: `healthLogs` collection
+- Filter by selected hive and date range
+- Charts using MPAndroidChart library
+- Offline capable: write to local Room DB, sync when online
+
+---
+
+### **Screen 13: Add Health Log Entry Screen**
+**Screen ID:** `SCR-013`  
+**File Name:** `AddHealthLogActivity.kt`
+
+**Design Prompt:**
+```
+Create health log form:
+- Hive selector (dropdown, if user has multiple hives)
+- Inspection Date & Time (default: now)
+- Colony Strength (1-5 star rating selector)
+  - Visual: 5 stars, tap to rate
+  - Labels: 1=Critical, 5=Excellent
+- Queen Status (radio buttons):
+  - Present & Active
+  - Present but Weak
+  - Missing
+- Disease Signs (checkboxes):
+  - None
+  - Varroa Mites
+  - Foulbrood
+  - Nosema
+  - Other (text input)
+- Honey Yield (number input, kg)
+- Notes (multi-line text area)
+- Photo upload (optional, up to 3 photos)
+
+BUTTONS:
+- "Save Log" (golden yellow)
+- "Cancel"
+```
+
+**Technical Requirements:**
+- Save to Firestore: `healthLogs/{logId}`
+- Upload photos to Firebase Storage
+- Trigger health alert if colony strength ≤2
+- Offline write: save to Room DB first
+- Fields:
+  ```json
+  {
+    "logId": "auto-generated",
+    "hiveId": "string",
+    "hiveName": "string",
+    "beekeeperId": "userId",
+    "inspectionDate": "timestamp",
+    "colonyStrength": "number (1-5)",
+    "queenStatus": "PRESENT_ACTIVE | PRESENT_WEAK | MISSING",
+    "diseaseSigns": ["string array"],
+    "honeyYield": "number (kg)",
+    "notes": "string",
+    "photos": ["URL array"],
+    "createdAt": "timestamp"
+  }
+  ```
+
+---
+
+### **Screen 14: Bee-Friendly Tips Screen**
+**Screen ID:** `SCR-014`  
+**File Name:** `TipsActivity.kt`
+
+**Design Prompt:**
+```
+Create tips library screen:
+
+TABS (top):
+1. Pesticide Library
+2. Best Practices
+3. Ask AI Chatbot
+
+--- TAB 1: PESTICIDE LIBRARY ---
+- Search bar (search by pesticide name)
+- List of pesticides with safety cards:
+  - Pesticide Name
+  - Safety Rating (color-coded badge):
+    - Green: Bee-Safe
+    - Yellow: Use with Caution
+    - Red: Dangerous to Bees
+  - Recommended Spray Time
+  - Buffer Zone distance
+  - Tap card → detailed info page
+
+--- TAB 2: BEST PRACTICES ---
+- Categorized accordion list:
+  - "When to Spray" (expandable)
+  - "Safe Chemicals" (expandable)
+  - "Protecting Your Hives" (expandable)
+  - Each section: illustrated guides
+
+--- TAB 3: AI CHATBOT ---
+- Chat interface:
+  - Welcome message: "Ask me about pesticide safety!"
+  - Chat bubbles (user vs AI)
+  - Text input at bottom with send button
+  - Example questions as chips:
+    - "Is Chlorpyrifos safe for bees?"
+    - "Best time to spray pesticides?"
+    - "How to protect hives during spraying?"
+```
+
+**Technical Requirements:**
+- Pesticide data: Firestore collection `pesticides`
+- AI chatbot: Anthropic Claude API (claude-sonnet-4)
+- Cache common responses in Firestore for offline
+- Chat history saved per user
+
+---
+
+### **Screen 15: Spray Alert History Screen**
+**Screen ID:** `SCR-015`  
+**File Name:** `AlertHistoryActivity.kt`
+
+**Design Prompt:**
+```
+Create alert history screen:
+
+FILTERS (top chips):
+- All Alerts
+- Active
+- Acknowledged
+- Expired
+
+ALERT LIST:
+Each card shows:
+- Alert timestamp (e.g., "2 hours ago")
+- Farmer/Beekeeper name
+- Crop type / Chemical name
+- Distance from user's location/hive
+- Status badge:
+  - Active (red)
+  - Acknowledged (green)
+  - Expired (gray)
+- For beekeepers: "Hives Closed" checkbox
+- Tap card → full alert details
+
+EMPTY STATE:
+- Illustration: Peaceful beehive
+- Text: "No spray alerts yet. You're all clear!"
+```
+
+**Technical Requirements:**
+- Fetch from Firestore: `sprayAlerts` collection
+- Filter by status and user role
+- Real-time updates for active alerts
+- Mark alert as acknowledged when beekeeper taps "Hives Closed"
+
+---
+
+### **Screen 16: Profile Screen**
+**Screen ID:** `SCR-016`  
+**File Name:** `ProfileActivity.kt`
+
+**Design Prompt:**
+```
+Create profile screen:
+
+HEADER:
+- Profile photo (large, circular, center)
+- Name (below photo)
+- Role badge: "Beekeeper" or "Farmer"
+- Edit button (top right)
+
+INFO CARDS:
+- Personal Info:
+  - Phone Number
+  - Village/Town
+  - District, State
+- Role-specific:
+  - BEEKEEPER: Number of Hives
+  - FARMER: Farm Size, Main Crops
+
+SETTINGS SECTION:
+- Language (dropdown selector)
+- Notification Preferences:
+  - Push Notifications (toggle)
+  - SMS Fallback (toggle)
+  - Sound (toggle)
+  - Vibration (toggle)
+- Quiet Hours (time range picker)
+
+OTHER OPTIONS:
+- About Madhu-Siri
+- Privacy Policy
+- Terms of Service
+- Log Out (red text)
+```
+
+**Technical Requirements:**
+- Fetch from Firestore: `users/{userId}`
+- Update settings in Firestore
+- Language change: apply immediately and restart activity
+- Log out: clear Firebase Auth and navigate to Login
+
+---
+
+### **Screen 17: Notifications Screen**
+**Screen ID:** `SCR-017`  
+**File Name:** `NotificationsActivity.kt`
+
+**Design Prompt:**
+```
+Create notifications inbox:
+
+TABS:
+- All
+- Spray Alerts
+- Health Alerts
+- System
+
+NOTIFICATION LIST:
+Each item shows:
+- Icon (type-specific: spray, health, system)
+- Title (bold)
+- Message (2 lines max)
+- Timestamp (relative: "5 min ago")
+- Unread indicator (blue dot)
+- Tap → navigate to relevant screen
+
+EMPTY STATE:
+- Bell icon
+- "No new notifications"
+
+TOP RIGHT:
+- "Mark all as read" button
+```
+
+**Technical Requirements:**
+- Store notifications in Firestore: `notifications/{userId}/items`
+- FCM handles push delivery
+- Mark as read updates Firestore
+- Badge count on bottom nav icon
+
+---
+
+## **SECTION 2: SCREEN FLOW & NAVIGATION MAP**
+
+```
+APP LAUNCH
+    ↓
+[Splash Screen] (3 sec)
+    ↓
+  {Check Auth}
+    ↓
+   YES → [Dashboard]
+    ↓
+   NO → [Onboarding] → [Login] → [OTP Verification]
+            ↓
+          {New User?}
+            ↓
+           YES → [Role Selection] → [Profile Setup] → [Dashboard]
+            ↓
+           NO → [Dashboard]
+
+=====================================
+
+BEEKEEPER DASHBOARD NAVIGATION:
+[Dashboard] ←→ [Hive Map] ←→ [Health Log] ←→ [Tips] ←→ [Profile]
+     ↓              ↓             ↓
+[Spray Alerts] [Add/Edit Hive] [Add Log Entry]
+                              ↓
+                        [Health Charts]
+
+FARMER DASHBOARD NAVIGATION:
+[Dashboard] ←→ [Hive Map] ←→ [Spray History] ←→ [Tips] ←→ [Profile]
+     ↓
+[Create Spray Alert]
+
+SHARED SCREENS:
+- [Notifications] (accessible from all screens via bell icon)
+- [Profile] → [Edit Profile]
+- [Tips] → [AI Chatbot]
+```
+
+**Navigation Implementation:**
+- Bottom Navigation Bar (persistent on main screens)
+- Floating Action Buttons for primary actions
+- Top App Bar with back button for secondary screens
+- Deep links for notifications
+
+---
+
+## **SECTION 3: BACKEND ARCHITECTURE**
+
+### **Technology Stack:**
+- **Database:** Firebase Firestore (NoSQL, real-time)
+- **Authentication:** Firebase Authentication (Phone/OTP)
+- **Storage:** Firebase Storage (photos, exports)
+- **Push Notifications:** Firebase Cloud Messaging (FCM)
+- **GenAI:** Anthropic Claude API (claude-sonnet-4)
+- **Maps:** Google Maps SDK for Android
+- **Analytics:** Firebase Analytics
+- **Crash Reporting:** Firebase Crashlytics
+
+### **Firebase Project Structure:**
+```
+madhu-siri-prod (Firebase Project)
+├── Authentication (Phone provider enabled)
+├── Firestore Database
+│   ├── users/
+│   ├── hives/
+│   ├── healthLogs/
+│   ├── sprayAlerts/
+│   ├── pesticides/
+│   └── notifications/
+├── Storage
+│   ├── profilePhotos/
+│   ├── hivePhotos/
+│   └── exports/
+└── Cloud Functions (Node.js)
+    ├── sendSprayAlertNotifications
+    ├── calculateAffectedHives
+    ├── autoExpireAlerts
+    └── generateHealthReportPDF
+```
+
+---
+
+## **SECTION 4: FIRESTORE DATABASE SCHEMA**
+
+### **Collection: `users`**
+```javascript
+// Document ID: {userId} (from Firebase Auth)
+{
+  "userId": "string",
+  "phoneNumber": "string (+91XXXXXXXXXX)",
+  "role": "BEEKEEPER" | "FARMER",
+  "profile": {
+    "fullName": "string",
+    "photoUrl": "string (Storage URL)",
+    "village": "string",
+    "district": "string",
+    "state": "string",
+    "language": "en" | "hi" | "kn"
+  },
+  // Role-specific fields
+  "beekeeperData": {  // null if role=FARMER
+    "numberOfHives": "number",
+    "experienceYears": "number"
+  },
+  "farmerData": {  // null if role=BEEKEEPER
+    "farmSize": "number (acres)",
+    "mainCrops": ["string array"]
+  },
+  "settings": {
+    "pushNotifications": "boolean",
+    "smsNotifications": "boolean",
+    "sound": "boolean",
+    "vibration": "boolean",
+    "quietHours": {
+      "start": "HH:mm",
+      "end": "HH:mm"
+    }
+  },
+  "fcmTokens": ["string array"],  // Multiple devices
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp",
+  "lastLoginAt": "timestamp"
+}
+```
+
+### **Collection: `hives`**
+```javascript
+// Document ID: auto-generated
+{
+  "hiveId": "string",
+  "ownerId": "string (userId)",
+  "ownerName": "string",
+  "hiveName": "string",
+  "location": {
+    "latitude": "number",
+    "longitude": "number",
+    "geopoint": "GeoPoint"  // For geoqueries
+  },
+  "colonyCount": "number",
+  "hiveType": "string",
+  "installDate": "timestamp",
+  "notes": "string",
+  "healthStatus": "HEALTHY" | "CAUTION" | "ALERT",  // Auto-calculated
+  "lastHealthCheck": "timestamp",
+  "isActive": "boolean",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+
+// Indexes:
+// - ownerId (for querying user's hives)
+// - location.geopoint (for geospatial queries)
+// - healthStatus + ownerId (for filtered lists)
+```
+
+### **Collection: `healthLogs`**
+```javascript
+{
+  "logId": "string",
+  "hiveId": "string",
+  "hiveName": "string",
+  "beekeeperId": "string (userId)",
+  "inspectionDate": "timestamp",
+  "colonyStrength": "number (1-5)",
+  "queenStatus": "PRESENT_ACTIVE" | "PRESENT_WEAK" | "MISSING",
+  "diseaseSigns": ["string array"],
+  "honeyYield": "number (kg)",
+  "notes": "string",
+  "photos": ["string array (Storage URLs)"],
+  "createdAt": "timestamp",
+  "syncedAt": "timestamp"  // For offline sync
+}
+
+// Indexes:
+// - hiveId + inspectionDate (for trend charts)
+// - beekeeperId + inspectionDate (for user's logs)
+```
+
+### **Collection: `sprayAlerts`**
+```javascript
+{
+  "alertId": "string",
+  "farmerId": "string (userId)",
+  "farmerName": "string",
+  "farmerPhone": "string",
+  "location": {
+    "latitude": "number",
+    "longitude": "number",
+    "geopoint": "GeoPoint"
+  },
+  "cropType": "string",
+  "pesticideName": "string",
+  "pesticideSafety": "SAFE" | "CAUTION" | "DANGEROUS",
+  "sprayTime": "timestamp",
+  "notes": "string",
+  "radiusKm": "number (default 2)",
+  "affectedHives": [
+    {
+      "hiveId": "string",
+      "hiveName": "string",
+      "beekeeperId": "string",
+      "distance": "number (meters)"
+    }
+  ],
+  "acknowledgements": [
+    {
+      "beekeeperId": "string",
+      "acknowledgedAt": "timestamp",
+      "action": "HIVES_CLOSED" | "HIVES_RELOCATED"
+    }
+  ],
+  "status": "ACTIVE" | "ACKNOWLEDGED" | "EXPIRED",
+  "createdAt": "timestamp",
+  "expiresAt": "timestamp (createdAt + 4 hours)",
+  "notificationsSent": "number"
+}
+
+// Indexes:
+// - status + createdAt (for active alerts)
+// - farmerId + createdAt (for farmer history)
+// - affectedHives.beekeeperId + createdAt (for beekeeper inbox)
+// - location.geopoint (for radius calculation)
+```
+
+### **Collection: `pesticides`**
+```javascript
+{
+  "pesticideId": "string",
+  "commonName": "string",
+  "chemicalName": "string",
+  "safetyRating": "SAFE" | "CAUTION" | "DANGEROUS",
+  "toxicityLevel": "number (1-5)",
+  "recommendedSprayTime": "string (e.g., 'Early morning before 8 AM')",
+  "bufferZoneMeters": "number",
+  "effectDurationHours": "number",
+  "alternatives": ["string array (safer pesticide names)"],
+  "description": "string",
+  "sources": ["string array (research paper URLs)"],
+  "createdAt": "timestamp"
+}
+
+// Pre-populated data, rarely updated
+```
+
+### **Collection: `notifications`**
+```javascript
+// Subcollection: users/{userId}/notifications/{notificationId}
+{
+  "notificationId": "string",
+  "type": "SPRAY_ALERT" | "HEALTH_ALERT" | "SYSTEM",
+  "title": "string",
+  "body": "string",
+  "data": {  // Type-specific payload
+    "alertId": "string",  // For spray alerts
+    "hiveId": "string",   // For health alerts
+    "actionUrl": "string" // Deep link
+  },
+  "isRead": "boolean",
+  "createdAt": "timestamp",
+  "expiresAt": "timestamp (optional)"
+}
+
+// Auto-delete after 30 days (Cloud Function)
+```
+
+---
+
+## **SECTION 5: API SPECIFICATIONS**
+
+### **Firebase Cloud Functions:**
+
+#### **1. sendSprayAlertNotifications**
+**Trigger:** Firestore onCreate → `sprayAlerts/{alertId}`
+
+**Function:**
+```javascript
+exports.sendSprayAlertNotifications = functions.firestore
+  .document('sprayAlerts/{alertId}')
+  .onCreate(async (snap, context) => {
+    const alert = snap.data();
+    
+    // Get affected beekeepers' FCM tokens
+    const tokens = await getTokensForBeekeepers(alert.affectedHives);
+    
+    // Build notification payload
+    const message = {
+      notification: {
+        title: '⚠️ Spray Alert Nearby',
+        body: `${alert.farmerName} is spraying ${alert.pesticideName} within 2km`
+      },
+      data: {
+        type: 'SPRAY_ALERT',
+        alertId: alert.alertId,
+        actionUrl: 'madhusiri://alerts/' + alert.alertId
+      },
+      tokens: tokens
+    };
+    
+    // Send via FCM
+    const response = await admin.messaging().sendMulticast(message);
+    
+    // Update alert with delivery count
+    await snap.ref.update({
+      notificationsSent: response.successCount
+    });
+    
+    // SMS fallback for users with SMS enabled
+    await sendSmsFallback(alert);
+  });
+```
+
+#### **2. calculateAffectedHives**
+**Trigger:** HTTP call from Android app before creating spray alert
+
+**Endpoint:** `POST /calculateAffectedHives`
+
+**Request Body:**
+```json
+{
+  "latitude": "number",
+  "longitude": "number",
+  "radiusKm": "number (default 2)"
+}
+```
+
+**Response:**
+```json
+{
+  "affectedHives": [
+    {
+      "hiveId": "string",
+      "hiveName": "string",
+      "beekeeperId": "string",
+      "beekeeperName": "string",
+      "distance": "number (meters)",
+      "colonyCount": "number"
+    }
+  ],
+  "totalHives": "number",
+  "totalBeekeepers": "number"
+}
+```
+
+**Implementation:**
+```javascript
+exports.calculateAffectedHives = functions.https.onCall(async (data, context) => {
+  const { latitude, longitude, radiusKm } = data;
+  const radiusMeters = radiusKm * 1000;
+  
+  // Geohash query (using geofire-common library)
+  const center = [latitude, longitude];
+  const bounds = geofireCommon.geohashQueryBounds(center, radiusMeters);
+  
+  const promises = bounds.map(b => {
+    const q = db.collection('hives')
+      .where('isActive', '==', true)
+      .orderBy('location.geopoint')
+      .startAt(b[0])
+      .endAt(b[1]);
+    return q.get();
+  });
+  
+  const snapshots = await Promise.all(promises);
+  const hives = [];
+  
+  for (const snap of snapshots) {
+    for (const doc of snap.docs) {
+      const hive = doc.data();
+      const distance = geofireCommon.distanceBetween(
+        [hive.location.latitude, hive.location.longitude],
+        center
+      );
+      
+      if (distance <= radiusMeters) {
+        hives.push({
+          ...hive,
+          distance: Math.round(distance)
+        });
+      }
+    }
+  }
+  
+  // Get unique beekeepers
+  const beekeepers = [...new Set(hives.map(h => h.ownerId))];
+  
+  return {
+    affectedHives: hives,
+    totalHives: hives.length,
+    totalBeekeepers: beekeepers.length
+  };
+});
+```
+
+#### **3. autoExpireAlerts**
+**Trigger:** Scheduled (every 15 minutes)
+
+**Function:**
+```javascript
+exports.autoExpireAlerts = functions.pubsub.schedule('every 15 minutes').onRun(async (context) => {
+  const now = admin.firestore.Timestamp.now();
+  
+  const expiredAlerts = await db.collection('sprayAlerts')
+    .where('status', '==', 'ACTIVE')
+    .where('expiresAt', '<=', now)
+    .get();
+  
+  const batch = db.batch();
+  
+  expiredAlerts.forEach(doc => {
+    batch.update(doc.ref, { status: 'EXPIRED' });
+  });
+  
+  await batch.commit();
+  
+  console.log(`Expired ${expiredAlerts.size} alerts`);
+});
+```
+
+#### **4. GenAI Chatbot Endpoint**
+**Trigger:** HTTP call from Android app
+
+**Endpoint:** `POST /askChatbot`
+
+**Request:**
+```json
+{
+  "userId": "string",
+  "question": "string",
+  "language": "en" | "hi" | "kn"
+}
+```
+
+**Response:**
+```json
+{
+  "answer": "string",
+  "sources": ["string array"],
+  "cached": "boolean"
+}
+```
+
+**Implementation:**
+```javascript
+const Anthropic = require('@anthropic-ai/sdk');
+const anthropic = new Anthropic({ apiKey: process.env.CLAUDE_API_KEY });
+
+exports.askChatbot = functions.https.onCall(async (data, context) => {
+  const { question, language } = data;
+  
+  // Check cache first
+  const cached = await checkChatCache(question, language);
+  if (cached) return { answer: cached, cached: true };
+  
+  // System prompt
+  const systemPrompt = `You are a bee and agriculture expert helping farmers and beekeepers in rural India. Answer questions about:
+- Pesticide safety for honeybees
+- Best spraying practices
+- Hive protection methods
+- Bee-friendly farming
+Keep answers simple, practical, and under 100 words. Language: ${language}`;
+  
+  // Call Claude API
+  const message = await anthropic.messages.create({
+    model: 'claude-sonnet-4-20250514',
+    max_tokens: 300,
+    system: systemPrompt,
+    messages: [{ role: 'user', content: question }]
+  });
+  
+  const answer = message.content[0].text;
+  
+  // Cache for future
+  await cacheChatResponse(question, language, answer);
+  
+  return { answer, cached: false };
+});
+```
+
+---
+
+## **SECTION 6: FRONTEND ARCHITECTURE (ANDROID)**
+
+### **Tech Stack:**
+- **Language:** Kotlin
+- **UI:** Jetpack Compose (Material 3)
+- **Architecture:** MVVM (Model-View-ViewModel)
+- **Dependency Injection:** Hilt
+- **Navigation:** Jetpack Navigation Compose
+- **Local DB:** Room (for offline caching)
+- **Network:** Retrofit + OkHttp (for Cloud Functions)
+- **Image Loading:** Coil
+- **Charts:** MPAndroidChart / Vico
+- **Maps:** Google Maps Compose
+- **Async:** Kotlin Coroutines + Flow
+
+### **Project Structure:**
+```
+app/
+├── src/main/
+│   ├── java/com/madhusiri/
+│   │   ├── data/
+│   │   │   ├── model/          (Data classes)
+│   │   │   ├── repository/     (Data sources)
+│   │   │   ├── local/          (Room DB)
+│   │   │   └── remote/         (Firebase, API clients)
+│   │   ├── domain/
+│   │   │   ├── usecase/        (Business logic)
+│   │   │   └── repository/     (Interfaces)
+│   │   ├── ui/
+│   │   │   ├── auth/           (Login, OTP screens)
+│   │   │   ├── dashboard/      (Dashboards)
+│   │   │   ├── map/            (Hive map screens)
+│   │   │   ├── health/         (Health log screens)
+│   │   │   ├── alerts/         (Spray alerts screens)
+│   │   │   ├── tips/           (Tips, chatbot screens)
+│   │   │   ├── profile/        (Profile, settings)
+│   │   │   └── common/         (Shared components)
+│   │   ├── util/
+│   │   │   ├── Constants.kt
+│   │   │   ├── Extensions.kt
+│   │   │   └── NetworkMonitor.kt
+│   │   ├── di/                 (Hilt modules)
+│   │   └── MadhuSiriApp.kt
+│   └── res/
+│       ├── values/
+│       │   ├── colors.xml      (Honey gold theme)
+│       │   ├── strings.xml     (Multi-language)
+│       │   └── themes.xml
+│       └── drawable/
+```
+
+### **Color Palette (colors.xml):**
+```xml
+<resources>
+    <!-- Primary Colors (Honey Tones) -->
+    <color name="honey_gold">#FFA000</color>
+    <color name="honey_amber">#FF8F00</color>
+    <color name="honey_dark">#FF6F00</color>
+    
+    <!-- Secondary Colors (Nature) -->
+    <color name="bee_black">#212121</color>
+    <color name="hive_brown">#5D4037</color>
+    <color name="leaf_green">#388E3C</color>
+    
+    <!-- Status Colors -->
+    <color name="status_safe">#4CAF50</color>
+    <color name="status_caution">#FF9800</color>
+    <color name="status_danger">#F44336</color>
+    
+    <!-- Backgrounds -->
+    <color name="bg_primary">#FFFBF5</color>
+    <color name="bg_secondary">#FFF8E1</color>
+</resources>
+```
+
+---
+
+## **SECTION 7: KEY FEATURE IMPLEMENTATIONS**
+
+### **Geospatial Query for Affected Hives:**
+
+**ViewModel:**
+```kotlin
+class SprayAlertViewModel @Inject constructor(
+    private val repository: AlertRepository
+) : ViewModel() {
+    
+    fun calculateAffectedHives(lat: Double, lon: Double, radiusKm: Double) {
+        viewModelScope.launch {
+            _loading.value = true
+            
+            val result = repository.getHivesInRadius(lat, lon, radiusKm)
+            
+            result.onSuccess { hives ->
+                _affectedHives.value = hives
+                _beekeeperCount.value = hives.distinctBy { it.ownerId }.size
+            }.onFailure { error ->
+                _error.value = error.message
+            }
+            
+            _loading.value = false
+        }
+    }
+}
+```
+
+**Repository:**
+```kotlin
+class AlertRepository @Inject constructor(
+    private val firestore: FirebaseFirestore,
+    private val functions: FirebaseFunctions
+) {
+    suspend fun getHivesInRadius(
+        lat: Double, 
+        lon: Double, 
+        radiusKm: Double
+    ): Result<List<Hive>> = withContext(Dispatchers.IO) {
+        try {
+            // Call Cloud Function for geospatial calculation
+            val data = hashMapOf(
+                "latitude" to lat,
+                "longitude" to lon,
+                "radiusKm" to radiusKm
+            )
+            
+            val result = functions
+                .getHttpsCallable("calculateAffectedHives")
+                .call(data)
+                .await()
+            
+            val hives = (result.data as Map<String, Any>)["affectedHives"] as List<Map<String, Any>>
+            
+            Result.success(hives.map { it.toHive() })
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+}
+```
+
+### **Offline Health Log Sync:**
+
+**Room Database:**
+```kotlin
+@Entity(tableName = "health_logs_offline")
+data class HealthLogEntity(
+    @PrimaryKey val logId: String = UUID.randomUUID().toString(),
+    val hiveId: String,
+    val inspectionDate: Long,
+    val colonyStrength: Int,
+    val queenStatus: String,
+    val diseaseSigns: String,  // JSON array
+    val honeyYield: Double,
+    val notes: String,
+    val photos: String,  // JSON array
+    val synced: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Dao
+interface HealthLogDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(log: HealthLogEntity)
+    
+    @Query("SELECT * FROM health_logs_offline WHERE synced = 0")
+    suspend fun getUnsyncedLogs(): List<HealthLogEntity>
+    
+    @Query("UPDATE health_logs_offline SET synced = 1 WHERE logId = :logId")
+    suspend fun markAsSynced(logId: String)
+}
+```
+
+**Sync Worker:**
+```kotlin
+class HealthLogSyncWorker(
+    context: Context,
+    params: WorkerParameters
+) : CoroutineWorker(context, params) {
+    
+    override suspend fun doWork(): Result {
+        val dao = AppDatabase.getInstance(applicationContext).healthLogDao()
+        val unsyncedLogs = dao.getUnsyncedLogs()
+        
+        unsyncedLogs.forEach { log ->
+            try {
+                // Upload to Firestore
+                FirebaseFirestore.getInstance()
+                    .collection("healthLogs")
+                    .document(log.logId)
+                    .set(log.toFirestoreMap())
+                    .await()
+                
+                // Mark as synced
+                dao.markAsSynced(log.logId)
+            } catch (e: Exception) {
+                // Retry later
+                return Result.retry()
+            }
+        }
+        
+        return Result.success()
+    }
+}
+```
+
+### **Real-time Spray Alert Listener:**
+
+**ViewModel:**
+```kotlin
+class DashboardViewModel @Inject constructor(
+    private val alertRepository: AlertRepository,
+    private val authRepository: AuthRepository
+) : ViewModel() {
+    
+    private val _activeAlerts = MutableStateFlow<List<SprayAlert>>(emptyList())
+    val activeAlerts = _activeAlerts.asStateFlow()
+    
+    init {
+        listenToSprayAlerts()
+    }
+    
+    private fun listenToSprayAlerts() {
+        viewModelScope.launch {
+            val userId = authRepository.getCurrentUserId()
+            
+            alertRepository.getActiveAlertsForUser(userId)
+                .collect { alerts ->
+                    _activeAlerts.value = alerts
+                    
+                    // Show notification if new alert
+                    alerts.firstOrNull()?.let { showNotification(it) }
+                }
+        }
+    }
+}
+```
+
+**Repository:**
+```kotlin
+fun getActiveAlertsForUser(userId: String): Flow<List<SprayAlert>> = callbackFlow {
+    val listener = firestore.collection("sprayAlerts")
+        .whereArrayContains("affectedHives.beekeeperId", userId)
+        .whereEqualTo("status", "ACTIVE")
+        .orderBy("createdAt", Query.Direction.DESCENDING)
+        .addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                close(error)
+                return@addSnapshotListener
+            }
+            
+            val alerts = snapshot?.documents?.mapNotNull { 
+                it.toObject(SprayAlert::class.java) 
+            } ?: emptyList()
+            
+            trySend(alerts)
+        }
+    
+    awaitClose { listener.remove() }
+}
+```
+
+---
+
+## **SECTION 8: DEVELOPMENT WORKFLOW**
+
+### **Sprint 1 (Weeks 1-2): Foundation**
+**Must Have Features:**
+- [x] Firebase project setup
+- [x] User registration (OTP)
+- [x] Role selection
+- [x] Profile setup
+- [x] Basic dashboard (both roles)
+
+### **Sprint 2 (Weeks 3-4): Core Features**
+**Must Have:**
+- [x] Hive map (Google Maps integration)
+- [x] Add/edit/delete hive pins
+- [x] Spray alert creation (farmers)
+- [x] Push notifications (FCM)
+- [x] Geospatial hive calculation
+
+### **Sprint 3 (Weeks 5-6): Health Logging**
+**Must Have:**
+- [x] Health log dashboard
+- [x] Add health log entries
+- [x] Offline sync (Room DB)
+- [x] Health trend charts
+
+### **Sprint 4 (Weeks 7-8): GenAI & Polish**
+**Should Have:**
+- [x] Pesticide library
+- [x] AI chatbot integration
+- [x] Multi-language support
+- [x] Alert history
+- [x] Export logs (PDF/CSV)
+
+### **Sprint 5 (Weeks 9-10): Testing & Launch**
+- [x] End-to-end testing
+- [x] Performance optimization
+- [x] Beta release (Firebase App Distribution)
+- [x] User acceptance testing
+- [x] Play Store submission
+
+---
+
+## **SECTION 9: TESTING STRATEGY**
+
+### **Unit Tests:**
+```kotlin
+class HealthLogViewModelTest {
+    @Test
+    fun `calculate health trend returns correct average`() {
+        val logs = listOf(
+            HealthLog(colonyStrength = 5),
+            HealthLog(colonyStrength = 3),
+            HealthLog(colonyStrength = 4)
+        )
+        
+        val average = viewModel.calculateAverageStrength(logs)
+        assertEquals(4.0, average, 0.01)
+    }
+}
+```
+
+### **Integration Tests:**
+```kotlin
+@Test
+fun testSprayAlertNotificationDelivery() = runTest {
+    // Create test alert
+    val alert = SprayAlert(
+        farmerId = "test-farmer",
+        latitude = 12.9716,
+        longitude = 77.5946
+    )
+    
+    // Save to Firestore
+    firestore.collection("sprayAlerts").add(alert).await()
+    
+    // Wait for Cloud Function
+    delay(5000)
+    
+    // Verify notification sent
+    val notifications = firestore
+        .collection("users/test-beekeeper/notifications")
+        .get().await()
+    
+    assertTrue(notifications.documents.isNotEmpty())
+}
+```
+
+### **Acceptance Tests (Manual):**
+| Test Case | Steps | Expected Result |
+|-----------|-------|-----------------|
+| TC-001: Spray Alert | 1. Login as Farmer<br>2. Tap "Spraying Today"<br>3. Select location<br>4. Fill form<br>5. Send alert | Beekeepers within 2km receive notification within 5 seconds |
+| TC-002: Offline Log | 1. Login as Beekeeper<br>2. Turn off WiFi/data<br>3. Add health log<br>4. Turn on connectivity | Log syncs automatically to Firestore |
+| TC-003: Hive Edit | 1. Login as Beekeeper<br>2. Open Hive Map<br>3. Tap own hive<br>4. Tap Edit<br>5. Modify name | Changes saved and reflected on map immediately |
+
+---
+
+## **SECTION 10: DEPLOYMENT GUIDE**
+
+### **Firebase Setup:**
+```bash
+# Install Firebase CLI
+npm install -g firebase-tools
+
+# Login
+firebase login
+
+# Initialize project
+firebase init
+
+# Select:
+- Firestore
+- Functions
+- Storage
+- Hosting
+
+# Deploy
+firebase deploy
+```
+
+### **Google Maps API Key:**
+1. Go to Google Cloud Console
+2. Enable Maps SDK for Android
+3. Create API key
+4. Restrict to Android app (SHA-1 certificate)
+5. Add to `local.properties`:
+   ```
+   MAPS_API_KEY=YOUR_KEY_HERE
+   ```
+
+### **Anthropic API Key:**
+1. Sign up at anthropic.com
+2. Generate API key
+3. Add to Firebase Functions environment:
+   ```bash
+   firebase functions:config:set claude.api_key="YOUR_KEY"
+   ```
+
+### **Build & Release:**
+```bash
+# Generate signed APK
+./gradlew assembleRelease
+
+# Upload to Play Store (Internal Testing)
+./gradlew bundleRelease
+
+# Or use Firebase App Distribution
+firebase appdistribution:distribute app/build/outputs/apk/release/app-release.apk \
+  --app YOUR_FIREBASE_APP_ID \
+  --groups beta-testers
+```
+
+---
+
+## **APPENDIX: THIRD-PARTY SERVICE ACCOUNTS**
+
+### **Required Accounts:**
+1. **Firebase (Google):** Free tier → Blaze (pay-as-you-go)
+2. **Google Cloud Platform:** For Maps API (billing enabled)
+3. **Anthropic:** For Claude API (credit card required)
+4. **GitHub:** For version control
+5. **Play Store Developer:** $25 one-time fee
+
+### **Estimated Monthly Costs (500 users):**
+- Firebase (Firestore + Functions + Storage): ~$10-20
+- Google Maps API: ~$5-10
+- Anthropic Claude API: ~$15-30 (500 queries/month)
+- **Total:** ~$30-60/month
+
+---
+
+## **FINAL CHECKLIST FOR ANTI-GRAVITY TEAM**
+
+- [ ] Create Firebase project: `madhu-siri-prod`
+- [ ] Enable Phone Authentication
+- [ ] Set up Firestore with security rules (provided in separate doc)
+- [ ] Deploy Cloud Functions (code provided in `functions/` folder)
+- [ ] Generate Google Maps API key
+- [ ] Add Anthropic API key to Functions config
+- [ ] Create Android project with package `com.madhusiri.app`
+- [ ] Implement all 17 screens as per design prompts
+- [ ] Set up Hilt dependency injection
+- [ ] Implement Room DB for offline sync
+- [ ] Configure FCM for push notifications
+- [ ] Add multi-language strings (English, Hindi, Kannada)
+- [ ] Create app icons and splash screen assets
+- [ ] Write unit tests for ViewModels
+- [ ] Perform integration testing
+- [ ] Beta release via Firebase App Distribution
+- [ ] Submit to Play Store Internal Testing
+- [ ] Monitor Firebase Analytics and Crashlytics
+
+---
+
+**END OF SOP**
+
+*This document contains complete specifications for the Madhu-Siri app. All screens, backend logic, database schemas, API endpoints, and workflows are defined. The Anti-Gravity team can proceed with development using this as the single source of truth.*
+
+---
+
+**Document Version:** 1.0  
+**Last Updated:** 2025-01-15  
+**Author:** Project Architect  
+**Contact:** madhusiri.dev@example.com

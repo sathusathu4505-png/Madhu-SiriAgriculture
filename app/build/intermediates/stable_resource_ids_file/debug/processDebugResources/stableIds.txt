@@ -1,0 +1,11 @@
+com.madhusiri.app:string/app_name = 0x7f030000
+com.madhusiri.app:drawable/ic_madhu_siri = 0x7f020000
+com.madhusiri.app:color/leaf_green = 0x7f010007
+com.madhusiri.app:color/honey_dark = 0x7f010005
+com.madhusiri.app:style/AppTheme = 0x7f040000
+com.madhusiri.app:color/honey_gold = 0x7f010006
+com.madhusiri.app:color/honey_amber = 0x7f010004
+com.madhusiri.app:color/danger = 0x7f010002
+com.madhusiri.app:color/hive_brown = 0x7f010003
+com.madhusiri.app:color/bg_primary = 0x7f010001
+com.madhusiri.app:color/bee_black = 0x7f010000
