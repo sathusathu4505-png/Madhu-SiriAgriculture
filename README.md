@@ -1,0 +1,4 @@
+Madhu-Siri is an Android application developed using GenAI to improve communication between farmers and beekeepers. The main purpose of the app is to protect bees from harmful pesticide spraying during active foraging hours.
+The application allows beekeepers to register hive locations on a map, while farmers can send spray alerts before using pesticides in nearby fields. Once an alert is sent, nearby beekeepers receive instant notifications so they can temporarily close or protect their hives.
+The app also includes features such as hive location tracking, bee health monitoring, eco-friendly pesticide guidance, and real-time notifications using Firebase and Google Maps API.
+Madhu-Siri promotes sustainable agriculture, protects biodiversity, and improves crop pollination by creating better coordination between farmers and beekeepers through smart mobile technology.
